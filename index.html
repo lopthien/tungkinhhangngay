@@ -756,10 +756,24 @@
       font-size: 0.92rem;
     }
 
-    .install-step-box strong {
-      display: block;
+    .install-step-box strong.install-os-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       color: var(--primary-dark);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+    }
+
+    .install-os-icon {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      color: #C48F1A;
+    }
+
+    .install-step-box strong {
+      color: var(--primary-dark);
     }
 
     .install-step-box ol {
@@ -1024,7 +1038,7 @@
       </h2>
       <p class="muted" style="margin-top: 0;">Để mở <strong>Nhật Tụng &amp; Thiền Tập</strong> nhanh như một ứng dụng từ màn hình chính:</p>
       <div class="install-step-box">
-        <strong>📱 Android (Chrome)</strong>
+        <strong class="install-os-title"><svg class="install-os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18a.65.65 0 0 0-1.13-.65l-1.88 3.25a11.4 11.4 0 0 0-8.86 0L5.69 5.65a.65.65 0 0 0-1.13.65l1.84 3.18C3.89 10.95 2.2 13.43 2 16.3h20c-.2-2.87-1.89-5.35-4.4-6.82zM8.5 13.8a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg><span>Android (Chrome)</span></strong>
         <ol>
           <li>Bấm dấu <strong>⋮</strong> ở góc trên bên phải trình duyệt.</li>
           <li>Chọn <strong>Thêm vào màn hình chính</strong> (hoặc <strong>Cài đặt ứng dụng</strong>).</li>
@@ -1032,7 +1046,7 @@
         </ol>
       </div>
       <div class="install-step-box">
-        <strong>🍎 iPhone / iPad (Safari)</strong>
+        <strong class="install-os-title"><svg class="install-os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.76c.02 2.41 2.11 3.21 2.13 3.22-.02.06-.33 1.15-1.1 2.27-.66.97-1.35 1.94-2.43 1.96-1.06.02-1.4-.63-2.61-.63-1.21 0-1.59.61-2.59.65-1.04.04-1.83-1.05-2.5-2.01-1.36-1.97-2.4-5.56-1-7.99.69-1.21 1.93-1.97 3.28-1.99 1.02-.02 1.99.69 2.61.69.62 0 1.79-.85 3.01-.72.51.02 1.96.21 2.89 1.56-.07.05-1.72 1.01-1.7 2.99zm-1.99-5.84c.55-.67.93-1.6.82-2.53-.8.03-1.76.53-2.33 1.2-.51.59-.96 1.54-.84 2.45.89.07 1.8-.45 2.35-1.12z"/></svg><span>iPhone / iPad (Safari)</span></strong>
         <ol>
           <li>Bấm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên lên ↑).</li>
           <li>Cuộn xuống chọn <strong>Thêm vào MH chính</strong> (Add to Home Screen).</li>
@@ -1040,7 +1054,7 @@
         </ol>
       </div>
       <div class="install-step-box">
-        <strong>💻 Máy tính (Chrome / Edge)</strong>
+        <strong class="install-os-title"><svg class="install-os-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg><span>Máy tính (Chrome / Edge)</span></strong>
         <ol>
           <li>Bấm dấu <strong>⋮</strong> (hoặc <strong>…</strong>) ở góc trên bên phải.</li>
           <li>Chọn <strong>Lưu và chia sẻ → Tạo lối tắt</strong> (hoặc <strong>Ứng dụng → Cài đặt trang này</strong>).</li>
