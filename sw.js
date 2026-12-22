@@ -1,9 +1,12 @@
-const CACHE_NAME = 'nhat-tung-thien-tap-v1';
+const CACHE_NAME = 'nhat-tung-thien-tap-v3';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', function(event) {
@@ -31,7 +34,6 @@ self.addEventListener('fetch', function(event) {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  // Không cache trực tiếp Google Apps Script API ở tầng Service Worker (đã có localStorage)
   if (req.url.indexOf('script.google.com') !== -1 || req.url.indexOf('googleusercontent.com') !== -1) {
     return;
   }

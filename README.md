@@ -6,7 +6,7 @@ Bộ mã nguồn này tách phần giao diện ra chạy trên **GitHub Pages** 
 - `index.html` — giao diện chính (upload lên GitHub)
 - `manifest.json` — cấu hình ứng dụng PWA (upload lên GitHub)
 - `sw.js` — Service Worker lưu đệm chạy offline (upload lên GitHub)
-- `icon.svg` — biểu tượng ứng dụng (upload lên GitHub)
+- `icon.svg`, `apple-touch-icon.png` (180×180 cho iOS), `icon-192.png`, `icon-512.png` — bộ biểu tượng ứng dụng (upload tất cả lên GitHub)
 - `Code.gs` — backend API (**chỉ dán vào Google Apps Script**, không cần upload lên GitHub)
 
 ## Cách triển khai (khoảng 5 phút)
@@ -26,6 +26,6 @@ Thay phần trong ngoặc đơn bằng URL Web App vừa sao chép ở Bước 1
 
 ### Bước 3: Đưa lên GitHub Pages
 1. Tạo 1 repository công khai (Public) mới trên GitHub (ví dụ `nhat-tung-thien-tap`).
-2. Tải 4 file sau lên nhánh `main`: `index.html`, `manifest.json`, `sw.js`, `icon.svg`.
+2. Tải 7 file sau lên nhánh `main`: `index.html`, `manifest.json`, `sw.js`, `icon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`.
 3. Vào **Settings → Pages** → mục **Branch** chọn `main` / `/ (root)` → nhấn **Save**.
 4. Chờ khoảng 1–2 phút, mở đường link `https://<ten-tai-khoan>.github.io/<ten-repo>/` trên điện thoại hoặc máy tính và bấm **📲 Cài app**!

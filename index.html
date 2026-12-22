@@ -10,8 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Nhật Tụng">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -42,6 +43,11 @@
     html {
       font-size: calc(17px * var(--font-scale));
       -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button, a.btn {
+      touch-action: manipulation;
     }
 
     body {
@@ -58,7 +64,9 @@
       position: sticky;
       top: 0;
       z-index: 50;
+      padding-top: env(safe-area-inset-top);
       background: rgba(250, 246, 238, 0.96);
+      -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -424,6 +432,7 @@
 
     .video-wrap.fullscreen .video-fs-bar {
       display: flex;
+      padding-top: calc(8px + env(safe-area-inset-top));
     }
 
     .video-wrap.fullscreen iframe {
@@ -703,7 +712,7 @@
       border-radius: 0;
       display: flex !important;
       flex-direction: column;
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      padding: calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
       background: var(--bg);
     }
 
@@ -779,6 +788,40 @@
     .install-step-box ol {
       margin: 0;
       padding-left: 20px;
+    }
+
+    /* IOS INSTALL BANNER */
+    .ios-install-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      z-index: 180;
+      background: #2B241E;
+      color: #FAF6EE;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+    }
+
+    .ios-install-bar.show { display: flex; }
+
+    .ios-install-close {
+      min-width: 36px;
+      height: 36px;
+      border: 1px solid rgba(250, 246, 238, 0.3);
+      background: transparent;
+      color: #FAF6EE;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* TOAST & LOADING */
@@ -1045,12 +1088,13 @@
           <li>Bấm <strong>Thêm</strong> để hoàn tất.</li>
         </ol>
       </div>
-      <div class="install-step-box">
-        <strong class="install-os-title"><svg class="install-os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.76c.02 2.41 2.11 3.21 2.13 3.22-.02.06-.33 1.15-1.1 2.27-.66.97-1.35 1.94-2.43 1.96-1.06.02-1.4-.63-2.61-.63-1.21 0-1.59.61-2.59.65-1.04.04-1.83-1.05-2.5-2.01-1.36-1.97-2.4-5.56-1-7.99.69-1.21 1.93-1.97 3.28-1.99 1.02-.02 1.99.69 2.61.69.62 0 1.79-.85 3.01-.72.51.02 1.96.21 2.89 1.56-.07.05-1.72 1.01-1.7 2.99zm-1.99-5.84c.55-.67.93-1.6.82-2.53-.8.03-1.76.53-2.33 1.2-.51.59-.96 1.54-.84 2.45.89.07 1.8-.45 2.35-1.12z"/></svg><span>iPhone / iPad (Safari)</span></strong>
+      <div id="installBoxIos" class="install-step-box">
+        <strong class="install-os-title"><svg class="install-os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.76c.02 2.41 2.11 3.21 2.13 3.22-.02.06-.33 1.15-1.1 2.27-.66.97-1.35 1.94-2.43 1.96-1.06.02-1.4-.63-2.61-.63-1.21 0-1.59.61-2.59.65-1.04.04-1.83-1.05-2.5-2.01-1.36-1.97-2.4-5.56-1-7.99.69-1.21 1.93-1.97 3.28-1.99 1.02-.02 1.99.69 2.61.69.62 0 1.79-.85 3.01-.72.51.02 1.96.21 2.89 1.56-.07.05-1.72 1.01-1.7 2.99zm-1.99-5.84c.55-.67.93-1.6.82-2.53-.8.03-1.76.53-2.33 1.2-.51.59-.96 1.54-.84 2.45.89.07 1.8-.45 2.35-1.12z"/></svg><span>iPhone / iPad (iOS — Safari)</span></strong>
         <ol>
-          <li>Bấm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên lên ↑).</li>
+          <li>Nếu đang mở trong Zalo / Facebook, hãy bấm <strong>Mở bằng Safari</strong> trước.</li>
+          <li>Ở thanh dưới cùng của Safari, bấm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên lên ↑).</li>
           <li>Cuộn xuống chọn <strong>Thêm vào MH chính</strong> (Add to Home Screen).</li>
-          <li>Bấm <strong>Thêm</strong> ở góc trên bên phải.</li>
+          <li>Bấm <strong>Thêm</strong> ở góc trên bên phải — biểu tượng chuông vàng sẽ xuất hiện trên màn hình chính như ứng dụng.</li>
         </ol>
       </div>
       <div class="install-step-box">
@@ -1062,6 +1106,13 @@
       </div>
       <button type="button" class="btn btn-primary btn-block" onclick="closeInstallGuide()">Đã hiểu</button>
     </div>
+  </div>
+
+  <div id="iosInstallBar" class="ios-install-bar" role="region" aria-label="Hướng dẫn cài đặt trên iOS">
+    <div>
+      <strong>Cài thành app trên iPhone:</strong> Bấm nút <strong>Chia sẻ (↑)</strong> ở đáy Safari → <strong>Thêm vào MH chính</strong>.
+    </div>
+    <button type="button" class="ios-install-close" onclick="dismissIosBanner()" aria-label="Đóng">✕</button>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1097,7 +1148,7 @@
 
     /* ==================== CẤU HÌNH API & PWA ==================== */
     // Dán đường link Web App của Google Apps Script (kết thúc bằng /exec) vào đây:
-    const API_URL = 'https://script.google.com/macros/s/AKfycbyvw7MpcI-TMBOYkGWqPLbDcDWWgIGaBIQn3G35ZWM5db2LTTBNR9y4t-0zf-e3g4Bm/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzX2BdZD3jWHwX7icCY_3Gd2RX7sYmASYDTxWorbNXf5wLJPxpCeeomY124k7doKoKv/exec';
 
     let deferredInstallPrompt = null;
     window.addEventListener('beforeinstallprompt', function(e) {
@@ -1405,7 +1456,7 @@
       if (m1) id = m1[1];
       else if (m2) id = m2[1];
       else if (m3) id = m3[1];
-      return id ? ('https://www.youtube.com/embed/' + id + '?rel=0&fs=1') : '';
+      return id ? ('https://www.youtube.com/embed/' + id + '?rel=0&fs=1&playsinline=1') : '';
     }
 
     function toggleVideoFullscreen() {
@@ -1538,7 +1589,17 @@
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(function() {});
+      }
+      // Mở khóa Web Audio triệt để trên iOS Safari bằng buffer im lặng 1 mẫu
+      try {
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const node = audioCtx.createBufferSource();
+        node.buffer = buf;
+        node.connect(audioCtx.destination);
+        node.start(0);
+      } catch (e) {}
     }
 
     function playBell() {
@@ -1672,7 +1733,7 @@
       frame.srcdoc = '<div style="font-family:sans-serif;padding:24px;color:#665B50;text-align:center;">Đang tải nội dung kinh...</div>';
 
       function renderSutraContent(rawHtml) {
-        const injectStyle = '<style id="nttt-reader-style">html { font-size: ' + Math.round(16 * READER_ZOOMS[readerZoomIdx]) + 'px; } body { max-width: 1000px; margin: 0 auto !important; padding: 20px 24px !important; line-height: 1.65 !important; background: #FAF6EE !important; color: #2B241E !important; } html.nttt-hide-pali .nttt-pali-line { display: none !important; }</style>';
+        const injectStyle = '<style id="nttt-reader-style">html { font-size: ' + Math.round(16 * READER_ZOOMS[readerZoomIdx]) + 'px; } body { max-width: 1000px; margin: 0 auto !important; padding: 20px 24px !important; line-height: 1.65 !important; background: #FAF6EE !important; color: #2B241E !important; -webkit-text-size-adjust: 100%; -webkit-overflow-scrolling: touch; } html.nttt-hide-pali .nttt-pali-line { display: none !important; }</style>';
         let out = rawHtml;
         if (out.indexOf('</head>') !== -1) {
           out = out.replace('</head>', injectStyle + '</head>');
@@ -1796,6 +1857,33 @@
     }
 
     /* ==================== HƯỚNG DẪN CÀI ĐẶT APP ==================== */
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function isIosDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function dismissIosBanner() {
+      const bar = document.getElementById('iosInstallBar');
+      if (bar) bar.classList.remove('show');
+      try { localStorage.setItem('nttt_ios_banner_closed', '1'); } catch (e) {}
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      if (isStandaloneApp()) {
+        const btn = document.getElementById('btnInstallApp');
+        if (btn) btn.style.display = 'none';
+        return;
+      }
+      if (isIosDevice() && localStorage.getItem('nttt_ios_banner_closed') !== '1') {
+        const bar = document.getElementById('iosInstallBar');
+        if (bar) bar.classList.add('show');
+      }
+    });
+
     async function openInstallGuide() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
@@ -1804,6 +1892,12 @@
           deferredInstallPrompt = null;
         }
         return;
+      }
+      const iosBox = document.getElementById('installBoxIos');
+      if (iosBox && isIosDevice()) {
+        iosBox.style.border = '2px solid var(--primary)';
+        iosBox.style.background = 'var(--primary-soft)';
+        iosBox.parentNode.insertBefore(iosBox, iosBox.parentNode.querySelector('.install-step-box'));
       }
       document.getElementById('installModal').classList.add('open');
     }
