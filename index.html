@@ -290,7 +290,64 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn:active { transform: translateY(1px); }
+    .btn,
+    .btn-font,
+    .preset-btn,
+    .author-card,
+    .chant-item,
+    .nav-btn {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:focus-visible,
+    .btn-font:focus-visible,
+    .preset-btn:focus-visible,
+    .author-card:focus-visible,
+    .chant-item:focus-visible,
+    .nav-btn:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    @media (hover: hover) {
+      .btn:not(:disabled):hover,
+      .btn-font:hover,
+      .preset-btn:hover,
+      .author-card:hover,
+      .chant-item:hover {
+        border-color: #C9B497;
+        box-shadow: 0 3px 10px rgba(43, 36, 30, 0.08);
+      }
+      .btn-primary:not(:disabled):hover {
+        background: var(--primary-dark);
+        border-color: var(--primary-dark);
+        box-shadow: 0 4px 12px rgba(110, 68, 30, 0.22);
+      }
+      .btn-success:not(:disabled):hover {
+        background: #24573F;
+        border-color: #24573F;
+        box-shadow: 0 4px 12px rgba(46, 107, 78, 0.22);
+      }
+      .btn-amber:not(:disabled):hover {
+        background: #9A580B;
+        border-color: #9A580B;
+        box-shadow: 0 4px 12px rgba(180, 105, 14, 0.22);
+      }
+    }
+
+    .btn:not(:disabled):active,
+    .btn-font:active,
+    .preset-btn:active,
+    .author-card:active,
+    .chant-item:active {
+      transform: scale(0.975);
+      box-shadow: inset 0 2px 5px rgba(43, 36, 30, 0.14);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.96);
+    }
+
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-primary {
@@ -1143,6 +1200,8 @@
     let lastCompletedMinutes = 0;
     let wakeLock = null;
     let audioCtx = null;
+    let bellAudio = null;
+    let bellBlobUrl = null;
 
     document.documentElement.style.setProperty('--font-scale', FONT_SCALES[globalFontIdx]);
 
@@ -1585,49 +1644,147 @@
       }
     }
 
+    function buildBellWavUrl() {
+      if (bellBlobUrl) return bellBlobUrl;
+      const sampleRate = 22050;
+      const durationSec = 4.2;
+      const numSamples = Math.floor(sampleRate * durationSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+
+      function writeStr(offset, s) {
+        for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i));
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);          // PCM
+      view.setUint16(22, 1, true);          // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);         // 16-bit
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
+
+      // Tổng hợp tiếng chuông đồng/chuông bát ấm áp (phát qua <audio> nên kêu được trên iOS ngay cả khi gạt tắt chuông)
+      const partials = [
+        { f: 432, a: 0.48, d: 1.25 },
+        { f: 864, a: 0.20, d: 1.85 },
+        { f: 1296, a: 0.10, d: 2.60 },
+        { f: 216, a: 0.18, d: 1.05 }
+      ];
+      const twoPi = Math.PI * 2;
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const attack = t < 0.015 ? (t / 0.015) : 1;
+        let sample = 0;
+        for (let p = 0; p < partials.length; p++) {
+          const item = partials[p];
+          sample += item.a * Math.sin(twoPi * item.f * t) * Math.exp(-t * item.d);
+        }
+        sample *= attack;
+        if (sample > 1) sample = 1;
+        else if (sample < -1) sample = -1;
+        view.setInt16(44 + i * 2, Math.round(sample * 32767), true);
+      }
+
+      const blob = new Blob([buffer], { type: 'audio/wav' });
+      bellBlobUrl = URL.createObjectURL(blob);
+      return bellBlobUrl;
+    }
+
+    function getBellAudio() {
+      if (!bellAudio) {
+        bellAudio = new Audio(buildBellWavUrl());
+        bellAudio.preload = 'auto';
+        bellAudio.setAttribute('playsinline', '');
+        bellAudio.setAttribute('webkit-playsinline', '');
+      }
+      return bellAudio;
+    }
+
     function unlockAudio() {
+      // 1. Mở khóa HTML5 <audio> trên iOS Safari trong thao tác chạm của người dùng
+      try {
+        const a = getBellAudio();
+        a.muted = true;
+        const p = a.play();
+        if (p && p.then) {
+          p.then(function() {
+            a.pause();
+            a.currentTime = 0;
+            a.muted = false;
+          }).catch(function() {
+            a.muted = false;
+          });
+        } else {
+          a.pause();
+          a.currentTime = 0;
+          a.muted = false;
+        }
+      } catch (e) {}
+
+      // 2. Mở khóa dự phòng Web Audio API
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       if (!audioCtx) audioCtx = new Ctx();
       if (audioCtx.state === 'suspended') {
         audioCtx.resume().catch(function() {});
       }
-      // Mở khóa Web Audio triệt để trên iOS Safari bằng buffer im lặng 1 mẫu
-      try {
-        const buf = audioCtx.createBuffer(1, 1, 22050);
-        const node = audioCtx.createBufferSource();
-        node.buffer = buf;
-        node.connect(audioCtx.destination);
-        node.start(0);
-      } catch (e) {}
+    }
+
+    function playBellWebAudioFallback() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      const run = function() {
+        const now = audioCtx.currentTime;
+        const partials = [
+          { freq: 432, gain: 0.42, decay: 4.2 },
+          { freq: 864, gain: 0.16, decay: 3.0 },
+          { freq: 1296, gain: 0.08, decay: 2.1 },
+          { freq: 216, gain: 0.14, decay: 4.5 }
+        ];
+        partials.forEach(function(p) {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(p.freq, now);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(p.gain, now + 0.025);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + p.decay + 0.1);
+        });
+      };
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(run).catch(function() {});
+      } else {
+        run();
+      }
     }
 
     function playBell() {
-      unlockAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-
-      // Mô phỏng âm chuông bát/chuông đồng ngân vang ấm áp
-      const partials = [
-        { freq: 432, gain: 0.42, decay: 4.6 },
-        { freq: 864, gain: 0.16, decay: 3.1 },
-        { freq: 1296, gain: 0.08, decay: 2.2 },
-        { freq: 216, gain: 0.14, decay: 5.0 }
-      ];
-
-      partials.forEach(function(p) {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(p.freq, now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.exponentialRampToValueAtTime(p.gain, now + 0.025);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
-        osc.connect(g);
-        g.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + p.decay + 0.1);
-      });
+      try {
+        const a = getBellAudio();
+        a.muted = false;
+        a.volume = 1.0;
+        a.currentTime = 0;
+        const p = a.play();
+        if (p && p.catch) {
+          p.catch(function() {
+            playBellWebAudioFallback();
+          });
+        }
+      } catch (e) {
+        playBellWebAudioFallback();
+      }
     }
 
     async function requestWakeLock() {
