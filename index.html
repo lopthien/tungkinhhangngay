@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <title>Nhật Tụng &amp; Thiền Tập</title>
+  <meta name="theme-color" content="#8C5A2B">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Nhật Tụng">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF6EE;
+      --surface: #FFFFFF;
+      --surface-soft: #F3ECDD;
+      --border: #E6DCC8;
+      --primary: #8C5A2B;
+      --primary-dark: #6E441E;
+      --primary-soft: #F4E8DA;
+      --success: #2E6B4E;
+      --success-soft: #E6F2EC;
+      --amber: #B4690E;
+      --amber-soft: #FEF3E2;
+      --text: #2B241E;
+      --text-muted: #665B50;
+      --danger: #9B2C2C;
+      --radius: 14px;
+      --radius-btn: 12px;
+      --font-scale: 1;
+      --shadow: 0 2px 10px rgba(43, 36, 30, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      font-size: calc(17px * var(--font-scale));
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.6;
+      padding-bottom: 88px;
+    }
+
+    /* HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 246, 238, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .date-line {
+      margin-top: 2px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-lunar {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 600;
+      font-size: 0.82rem;
+      border: 1px solid rgba(180, 105, 14, 0.25);
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-font {
+      min-width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-font:active { background: var(--surface-soft); }
+
+    /* NAVIGATION */
+    .nav-desktop {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px;
+      gap: 8px;
+      border-top: 1px solid rgba(230, 220, 200, 0.6);
+    }
+
+    .nav-btn {
+      flex: 1;
+      min-height: 52px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      padding: 8px 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .nav-desktop .nav-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: 0;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .nav-mobile {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 10px rgba(43, 36, 30, 0.06);
+    }
+
+    .nav-mobile .nav-btn {
+      flex-direction: column;
+      gap: 2px;
+      min-height: 60px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    .nav-mobile .nav-btn.active {
+      background: var(--primary-soft);
+    }
+
+    .nav-icon {
+      font-size: 1.25rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-icon svg {
+      display: block;
+      width: 1.25em;
+      height: 1.25em;
+      color: #C48F1A;
+    }
+
+    .nav-btn.active .nav-icon svg {
+      color: #9E6E0B;
+    }
+
+    @media (min-width: 720px) {
+      .nav-desktop { display: flex; }
+      .nav-mobile { display: none; }
+      body { padding-bottom: 36px; }
+    }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-highlight {
+      background: var(--primary-soft);
+      border-color: #DFCBB2;
+    }
+
+    .card-amber {
+      background: var(--amber-soft);
+      border-color: rgba(180, 105, 14, 0.35);
+    }
+
+    .section-title {
+      margin: 0 0 12px 0;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: var(--text-muted); font-size: 0.92rem; }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 10px 18px;
+      border-radius: var(--radius-btn);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .btn-block { width: 100%; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-row > .btn { flex: 1 1 180px; }
+
+    /* CHANTING */
+    .suggest-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .suggest-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .author-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .author-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .author-card {
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: var(--radius-btn);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .author-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .author-card.missing {
+      opacity: 0.65;
+    }
+
+    .author-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #1F1A15;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .video-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    body.video-fs-active {
+      overflow: hidden;
+    }
+
+    body.video-fs-active .topbar,
+    body.video-fs-active .nav-mobile {
+      display: none !important;
+    }
+
+    .video-fs-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #1F1A15;
+      color: #FAF6EE;
+      flex: 0 0 auto;
+    }
+
+    .video-wrap.fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding-top: 0;
+      border-radius: 0;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-wrap.fullscreen .video-fs-bar {
+      display: flex;
+    }
+
+    .video-wrap.fullscreen iframe {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .video-empty {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      color: #F5EDE0;
+      gap: 10px;
+    }
+
+    .progress-bar-bg {
+      height: 12px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .sutra-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .sutra-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    .chant-item {
+      min-height: 54px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chant-item.selected {
+      border: 2px solid var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+    }
+
+    .chant-item.done .status-pill {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .status-pill {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    /* MEDITATION TIMER */
+    .timer-display-wrap {
+      text-align: center;
+      padding: 18px 10px 10px;
+    }
+
+    .timer-display {
+      font-size: clamp(3rem, 11vw, 4.4rem);
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      margin: 6px 0 8px;
+    }
+
+    .timer-status {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      min-height: 1.4em;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (min-width: 640px) {
+      .preset-grid { grid-template-columns: repeat(6, 1fr); }
+    }
+
+    .preset-btn {
+      min-height: 50px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 700;
+    }
+
+    .custom-min-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .input-box, .textarea-box {
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 46px;
+    }
+
+    .input-min {
+      width: 96px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .textarea-box {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      font-size: 0.92rem;
+    }
+
+    .log-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+
+    /* READING SUTRAS */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .catalog-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .reader-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 719px) {
+      .reader-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .reader-actions .btn {
+        flex: 1 1 auto;
+        white-space: nowrap;
+      }
+    }
+
+    .reader-frame {
+      width: 100%;
+      height: 72vh;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #FFFFFF;
+    }
+
+    body.reader-fs-active {
+      overflow: hidden;
+    }
+
+    body.reader-fs-active .topbar,
+    body.reader-fs-active .nav-mobile {
+      display: none !important;
+    }
+
+    .reader-box.fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      display: flex !important;
+      flex-direction: column;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      background: var(--bg);
+    }
+
+    .reader-box.fullscreen .reader-toolbar {
+      flex: 0 0 auto;
+      margin-bottom: 8px;
+    }
+
+    .reader-box.fullscreen .reader-frame {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+    }
+
+    /* INSTALL MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 320;
+      background: rgba(43, 36, 30, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 36px rgba(43, 36, 30, 0.25);
+    }
+
+    .install-step-box {
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
+    .install-step-box strong {
+      display: block;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .install-step-box ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    /* TOAST & LOADING */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: #2B241E;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      z-index: 300;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    @media (min-width: 720px) {
+      .toast { bottom: 28px; }
+    }
+
+    .loading-box {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+    }
+
+    .note-box {
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>Nhật Tụng &amp; Thiền Tập</h1>
+        <div class="date-line" id="dateLine">Đang tải ngày Dương / Âm...</div>
+      </div>
+      <div class="font-controls" aria-label="Tiện ích">
+        <button class="btn-font" id="btnInstallApp" type="button" style="padding: 0 10px; width: auto; font-size: 0.85rem;" onclick="openInstallGuide()" title="Cài đặt ra màn hình chính">📲 Cài app</button>
+        <button class="btn-font" type="button" onclick="adjustGlobalFont(-1)" title="Giảm cỡ chữ">A-</button>
+        <button class="btn-font" type="button" onclick="adjustGlobalFont(1)" title="Tăng cỡ chữ">A+</button>
+      </div>
+    </div>
+    <nav class="nav-desktop" aria-label="Điều hướng chính">
+      <button class="nav-btn active" type="button" data-tab="chant" onclick="switchTab('chant')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span> Tụng kinh
+      </button>
+      <button class="nav-btn" type="button" data-tab="meditate" onclick="switchTab('meditate')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5.5" r="2.2"/><path d="M12 9c-2.6 0-4.2 1.6-4.8 4.2l-1.7 1.8c-.6.6-.2 1.7.7 1.7h11.6c.9 0 1.3-1.1.7-1.7l-1.7-1.8C16.2 10.6 14.6 9 12 9z"/><path d="M6.2 18.8c1.6-1.1 3.7-1.6 5.8-1.6s4.2.5 5.8 1.6"/><path d="M8.5 13.8c1.1 1 2.2 1.4 3.5 1.4s2.4-.4 3.5-1.4"/></svg></span> Hành thiền
+      </button>
+      <button class="nav-btn" type="button" data-tab="read" onclick="switchTab('read')">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><line x1="12" y1="2" x2="12" y2="9.9"/><line x1="12" y1="14.1" x2="12" y2="22"/><line x1="2" y1="12" x2="9.9" y2="12"/><line x1="14.1" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="10.52" y2="10.52"/><line x1="13.48" y1="13.48" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="13.48" y2="10.52"/><line x1="10.52" y1="13.48" x2="4.93" y2="19.07"/></svg></span> Đọc kinh
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="loadingState" class="card loading-box">
+      Đang tải dữ liệu từ Google Sheets...
+    </div>
+
+    <div id="appContent" style="display:none;">
+      <!-- MÀN HÌNH 1: TỤNG KINH -->
+      <section id="tab-chant" class="tab-panel active">
+        <div class="card card-highlight" id="suggestCard">
+          <h2 class="section-title">
+            <span>Gợi ý hôm nay</span>
+            <span class="muted" id="cycleSummaryText"></span>
+          </h2>
+          <div id="specialLunarBanner" class="note-box" style="display:none; background: var(--amber-soft); color: var(--amber); margin-top: 0; margin-bottom: 12px; font-weight: 600;"></div>
+          <div class="suggest-grid">
+            <button type="button" class="btn btn-primary" id="btnMorningSuggest" onclick="selectChant('SANG')">
+              ☀️ Tụng buổi sáng (Hàng ngày)
+            </button>
+            <button type="button" class="btn btn-amber" id="btnEveningSuggest" onclick="selectRecommendedEvening()">
+              🌙 Đề xuất buổi tối
+            </button>
+          </div>
+          <div style="margin-top: 10px;">
+            <button type="button" class="btn btn-block" onclick="selectChant('TOI_15')">
+              🌿 Bài 15 – Ngủ an lành (dùng khi mất ngủ)
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">
+            <span id="currentChantTitle">Chọn bài tụng</span>
+            <span class="status-pill" id="currentChantBadge"></span>
+          </h2>
+          <div class="muted" id="currentChantNote" style="margin-bottom: 10px;"></div>
+
+          <div style="font-weight: 600; margin-bottom: 8px; font-size: 0.94rem;">Chọn vị chư Tăng tụng đọc:</div>
+          <div class="author-grid" id="authorGrid"></div>
+
+          <div class="video-wrap" id="videoWrap"></div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-success" id="btnMarkDone" onclick="markCurrentChantDone()">
+              ✓ Đã tụng xong (Ghi nhận)
+            </button>
+            <button type="button" class="btn" id="btnVideoFullscreen" onclick="toggleVideoFullscreen()">
+              ⛶ Toàn màn hình
+            </button>
+            <a class="btn" id="btnOpenYouTube" href="#" target="_blank" rel="noopener noreferrer">
+              ↗ Mở trên YouTube
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">
+            <span>Tiến độ chu kỳ 13 bài buổi tối</span>
+            <span class="muted" id="cycleProgressLabel">0/13 bài</span>
+          </h2>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="cycleProgressFill" style="width: 0%;"></div>
+          </div>
+          <div class="sutra-list" id="chantList"></div>
+        </div>
+      </section>
+
+      <!-- MÀN HÌNH 2: HÀNH THIỀN -->
+      <section id="tab-meditate" class="tab-panel">
+        <div class="card">
+          <h2 class="section-title">
+            <span>Đồng hồ hành thiền</span>
+            <button type="button" class="btn" style="min-height: 40px; padding: 6px 12px; font-size: 0.86rem;" onclick="playBell()">
+              🔔 Nghe thử chuông
+            </button>
+          </h2>
+
+          <div class="timer-display-wrap">
+            <div class="timer-display" id="timerDisplay">30:00</div>
+            <div class="timer-status" id="timerStatus">Sẵn sàng bắt đầu</div>
+          </div>
+
+          <div class="preset-grid" id="presetGrid">
+            <button type="button" class="preset-btn" data-min="15" onclick="setTimerMinutes(15)">15 phút</button>
+            <button type="button" class="preset-btn active" data-min="30" onclick="setTimerMinutes(30)">30 phút</button>
+            <button type="button" class="preset-btn" data-min="45" onclick="setTimerMinutes(45)">45 phút</button>
+            <button type="button" class="preset-btn" data-min="60" onclick="setTimerMinutes(60)">60 phút</button>
+            <button type="button" class="preset-btn" data-min="90" onclick="setTimerMinutes(90)">90 phút</button>
+            <button type="button" class="preset-btn" data-min="120" onclick="setTimerMinutes(120)">120 phút</button>
+          </div>
+
+          <div class="custom-min-row">
+            <label for="customMinutes" class="muted">Hoặc tự nhập số phút:</label>
+            <input id="customMinutes" class="input-box input-min" type="number" min="1" max="360" value="30">
+            <button type="button" class="btn" style="min-height: 46px;" onclick="applyCustomMinutes()">Áp dụng</button>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnTimerToggle" onclick="toggleTimer()">
+              ▶ Bắt đầu thiền
+            </button>
+            <button type="button" class="btn" id="btnTimerFinish" onclick="finishTimerEarly()" style="display:none;">
+              ⏹ Kết thúc sớm
+            </button>
+            <button type="button" class="btn" id="btnTimerReset" onclick="resetTimer()">
+              ↺ Đặt lại
+            </button>
+          </div>
+
+          <div class="note-box">
+            Lưu ý: Nên giữ màn hình sáng trong khi thiền để chuông kết thúc luôn phát đúng giờ trên điện thoại.
+          </div>
+        </div>
+
+        <div class="card card-highlight" id="meditationLogForm" style="display:none;">
+          <h2 class="section-title">Ghi nhật ký buổi thiền</h2>
+          <p class="muted" style="margin-top: 0;">Thời gian thực hành: <strong id="completedMinutesLabel">0</strong> phút.</p>
+          <textarea id="meditationNoteInput" class="textarea-box" placeholder="Ghi chú cảm nhận, đề mục thiền hoặc điều muốn nhớ (có thể để trống)..."></textarea>
+          <div class="btn-row" style="margin-top: 10px;">
+            <button type="button" class="btn btn-success" id="btnSaveMeditation" onclick="saveMeditationLog()">
+              ✓ Lưu nhật ký
+            </button>
+            <button type="button" class="btn" onclick="dismissMeditationForm()">Bỏ qua</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Lịch sử hành thiền</h2>
+          <div class="stats-row">
+            <div class="stat-box">
+              <div class="stat-num" id="statSessions">0</div>
+              <div class="muted">Tổng số buổi</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-num" id="statMinutes">0</div>
+              <div class="muted">Tổng số phút</div>
+            </div>
+          </div>
+          <div class="log-list" id="meditationHistory"></div>
+        </div>
+      </section>
+
+      <!-- MÀN HÌNH 3: ĐỌC KINH -->
+      <section id="tab-read" class="tab-panel">
+        <div id="sutraCatalogView" class="card">
+          <h2 class="section-title">Danh mục kinh đọc</h2>
+          <div class="catalog-grid" id="sutraCatalogGrid"></div>
+        </div>
+
+        <div id="sutraReaderView" class="card reader-box" style="display:none;">
+          <div class="reader-toolbar">
+            <button type="button" class="btn" style="min-height: 44px; padding: 6px 12px;" onclick="closeSutraReader()">
+              ← Danh mục
+            </button>
+            <strong id="readerTitle" style="font-size: 1rem;">Đang đọc</strong>
+            <div class="reader-actions">
+              <button class="btn" id="btnTogglePali" type="button" style="min-height: 44px; padding: 6px 10px; font-size: 0.86rem;" onclick="togglePaliLines()" title="Ẩn hoặc hiện các dòng [Pāḷi]">Ẩn Pāḷi</button>
+              <button class="btn" type="button" style="min-height: 44px; padding: 6px 10px; font-size: 0.86rem;" onclick="collapseAndScrollReaderTop()" title="Thu gọn tất cả mục và cuộn lên đầu">↑ Thu gọn</button>
+              <button class="btn-font" type="button" onclick="adjustReaderFont(-1)" title="Chữ kinh nhỏ hơn">A-</button>
+              <button class="btn-font" type="button" onclick="adjustReaderFont(1)" title="Chữ kinh lớn hơn">A+</button>
+              <button class="btn-font" id="btnReaderFullscreen" type="button" onclick="toggleReaderFullscreen()" title="Toàn màn hình">⛶</button>
+            </div>
+          </div>
+          <iframe id="sutraFrame" class="reader-frame" title="Nội dung kinh đọc"></iframe>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="nav-mobile" aria-label="Điều hướng di động">
+    <button class="nav-btn active" type="button" data-tab="chant" onclick="switchTab('chant')">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+      <span>Tụng kinh</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="meditate" onclick="switchTab('meditate')">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5.5" r="2.2"/><path d="M12 9c-2.6 0-4.2 1.6-4.8 4.2l-1.7 1.8c-.6.6-.2 1.7.7 1.7h11.6c.9 0 1.3-1.1.7-1.7l-1.7-1.8C16.2 10.6 14.6 9 12 9z"/><path d="M6.2 18.8c1.6-1.1 3.7-1.6 5.8-1.6s4.2.5 5.8 1.6"/><path d="M8.5 13.8c1.1 1 2.2 1.4 3.5 1.4s2.4-.4 3.5-1.4"/></svg></span>
+      <span>Hành thiền</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="read" onclick="switchTab('read')">
+      <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.1"/><line x1="12" y1="2" x2="12" y2="9.9"/><line x1="12" y1="14.1" x2="12" y2="22"/><line x1="2" y1="12" x2="9.9" y2="12"/><line x1="14.1" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="10.52" y2="10.52"/><line x1="13.48" y1="13.48" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="13.48" y2="10.52"/><line x1="10.52" y1="13.48" x2="4.93" y2="19.07"/></svg></span>
+      <span>Đọc kinh</span>
+    </button>
+  </nav>
+
+  <div id="installModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installModalTitle" onclick="if (event.target === this) closeInstallGuide()">
+    <div class="modal-card">
+      <h2 id="installModalTitle" class="section-title" style="margin-bottom: 8px;">
+        <span>Cài đặt ra màn hình chính</span>
+        <button type="button" class="btn-font" style="min-width:40px;height:40px;" onclick="closeInstallGuide()" aria-label="Đóng">✕</button>
+      </h2>
+      <p class="muted" style="margin-top: 0;">Để mở <strong>Nhật Tụng &amp; Thiền Tập</strong> nhanh như một ứng dụng từ màn hình chính:</p>
+      <div class="install-step-box">
+        <strong>📱 Android (Chrome)</strong>
+        <ol>
+          <li>Bấm dấu <strong>⋮</strong> ở góc trên bên phải trình duyệt.</li>
+          <li>Chọn <strong>Thêm vào màn hình chính</strong> (hoặc <strong>Cài đặt ứng dụng</strong>).</li>
+          <li>Bấm <strong>Thêm</strong> để hoàn tất.</li>
+        </ol>
+      </div>
+      <div class="install-step-box">
+        <strong>🍎 iPhone / iPad (Safari)</strong>
+        <ol>
+          <li>Bấm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên lên ↑).</li>
+          <li>Cuộn xuống chọn <strong>Thêm vào MH chính</strong> (Add to Home Screen).</li>
+          <li>Bấm <strong>Thêm</strong> ở góc trên bên phải.</li>
+        </ol>
+      </div>
+      <div class="install-step-box">
+        <strong>💻 Máy tính (Chrome / Edge)</strong>
+        <ol>
+          <li>Bấm dấu <strong>⋮</strong> (hoặc <strong>…</strong>) ở góc trên bên phải.</li>
+          <li>Chọn <strong>Lưu và chia sẻ → Tạo lối tắt</strong> (hoặc <strong>Ứng dụng → Cài đặt trang này</strong>).</li>
+        </ol>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onclick="closeInstallGuide()">Đã hiểu</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==================== TRẠNG THÁI CHUNG ==================== */
+    const FONT_SCALES = [1, 1.15, 1.3];
+    const READER_ZOOMS = [0.95, 1.1, 1.25, 1.45, 1.65];
+
+    let globalFontIdx = parseInt(localStorage.getItem('nttt_font_idx') || '0', 10);
+    if (isNaN(globalFontIdx) || globalFontIdx < 0 || globalFontIdx >= FONT_SCALES.length) globalFontIdx = 0;
+
+    let readerZoomIdx = parseInt(localStorage.getItem('nttt_reader_zoom') || '1', 10);
+    let hidePali = localStorage.getItem('nttt_hide_pali') === '1';
+    if (isNaN(readerZoomIdx) || readerZoomIdx < 0 || readerZoomIdx >= READER_ZOOMS.length) readerZoomIdx = 1;
+
+    let APP_DATA = null;
+    let selectedMa = null;
+    let selectedAuthor = null;
+
+    // Timer state
+    let timerTotalSec = 30 * 60;
+    let timerRemainingSec = 30 * 60;
+    let timerEndMs = 0;
+    let timerInterval = null;
+    let timerRunning = false;
+    let timerStartedAtMs = 0;
+    let lastCompletedMinutes = 0;
+    let wakeLock = null;
+    let audioCtx = null;
+
+    document.documentElement.style.setProperty('--font-scale', FONT_SCALES[globalFontIdx]);
+
+    /* ==================== CẤU HÌNH API & PWA ==================== */
+    // Dán đường link Web App của Google Apps Script (kết thúc bằng /exec) vào đây:
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyvw7MpcI-TMBOYkGWqPLbDcDWWgIGaBIQn3G35ZWM5db2LTTBNR9y4t-0zf-e3g4Bm/exec';
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.textContent = '📲 Cài app';
+    });
+
+    window.addEventListener('appinstalled', function() {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btnInstallApp');
+      if (btn) btn.style.display = 'none';
+      showToast('Đã cài đặt Nhật Tụng & Thiền Tập lên thiết bị!');
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('./sw.js').catch(function() {});
+      });
+    }
+
+    async function apiGet(params) {
+      const url = API_URL + (API_URL.indexOf('?') === -1 ? '?' : '&') + new URLSearchParams(params).toString();
+      const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+      if (data && data.ok === false && data.error) throw new Error(data.error);
+      return data;
+    }
+
+    async function apiPost(payload) {
+      // Dùng text/plain để tránh CORS preflight khi gọi Google Apps Script từ GitHub Pages
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data && data.ok === false && data.error) throw new Error(data.error);
+      return data;
+    }
+
+    /* ==================== KHỞI TẠO ==================== */
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!API_URL || API_URL.indexOf('DAN_LINK_') !== -1 || API_URL.indexOf('https://') !== 0) {
+        document.getElementById('loadingState').innerHTML =
+          'Chưa cấu hình <strong>API_URL</strong> trong file <code>index.html</code>.<br>' +
+          'Hãy dán đường link Web App của Google Apps Script (kết thúc bằng <code>/exec</code>) vào biến <code>API_URL</code> rồi tải lại trang.';
+        return;
+      }
+
+      apiGet({ action: 'init' })
+        .then(onInitialData)
+        .catch(onError);
+    });
+
+    function onInitialData(data) {
+      APP_DATA = data;
+      try { localStorage.setItem('nttt_cache_data', JSON.stringify(data)); } catch (e) {}
+      document.getElementById('loadingState').style.display = 'none';
+      document.getElementById('appContent').style.display = 'block';
+
+      renderDateHeader();
+
+      // Chọn tác giả mặc định (đọc từ localStorage hoặc tác giả đầu tiên)
+      const savedAuthor = localStorage.getItem('nttt_author');
+      if (savedAuthor && data.authors.indexOf(savedAuthor) !== -1) {
+        selectedAuthor = savedAuthor;
+      } else {
+        selectedAuthor = data.authors[0] || '';
+      }
+
+      // Mặc định chọn bài tối đề xuất hôm nay
+      selectedMa = data.chantState.recommendedEveningCode || (data.items[0] && data.items[0].ma);
+
+      renderChantTab();
+      renderMeditationHistory();
+      renderSutraCatalog();
+    }
+
+    function onError(err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      try {
+        const cached = localStorage.getItem('nttt_cache_data');
+        if (cached) {
+          onInitialData(JSON.parse(cached));
+          showToast('Đang hiển thị dữ liệu đã lưu tạm (kiểm tra mạng).');
+          return;
+        }
+      } catch (e) {}
+      document.getElementById('loadingState').textContent = 'Có lỗi khi tải dữ liệu: ' + msg;
+      showToast('Lỗi: ' + msg);
+    }
+
+    /* ==================== ĐIỀU HƯỚNG & CỠ CHỮ ==================== */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(function(el) {
+        el.classList.toggle('active', el.id === 'tab-' + tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(function(btn) {
+        btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function adjustGlobalFont(delta) {
+      globalFontIdx = Math.max(0, Math.min(FONT_SCALES.length - 1, globalFontIdx + delta));
+      document.documentElement.style.setProperty('--font-scale', FONT_SCALES[globalFontIdx]);
+      localStorage.setItem('nttt_font_idx', String(globalFontIdx));
+      showToast('Cỡ chữ: ' + ['Vừa', 'Lớn', 'Rất lớn'][globalFontIdx]);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(function() { el.style.display = 'none'; }, 3000);
+    }
+
+    function renderDateHeader() {
+      const info = APP_DATA.dateInfo;
+      let html = '<span>' + escapeHtml(info.solarFull) + '</span> · <span>' + escapeHtml(info.lunarFull) + '</span>';
+      if (info.specialLabel) {
+        html += ' <span class="badge-lunar">' + escapeHtml(info.specialLabel) + '</span>';
+      }
+      document.getElementById('dateLine').innerHTML = html;
+    }
+
+    /* ==================== MÀN HÌNH 1: TỤNG KINH ==================== */
+    function renderChantTab() {
+      const st = APP_DATA.chantState;
+      const items = APP_DATA.items;
+
+      // Gợi ý
+      const recItem = items.find(function(x) { return x.ma === st.recommendedEveningCode; });
+      const recBtn = document.getElementById('btnEveningSuggest');
+      if (recItem) {
+        recBtn.textContent = (st.isSpecialLunarDay ? '🌕 ' : '🌙 ') + recItem.tieuDe;
+      }
+
+      const morningBtn = document.getElementById('btnMorningSuggest');
+      morningBtn.textContent = st.todayMorningDone ? '☀️ Buổi sáng (Đã tụng ✓)' : '☀️ Tụng buổi sáng (Hàng ngày)';
+
+      const banner = document.getElementById('specialLunarBanner');
+      if (st.isSpecialLunarDay) {
+        banner.style.display = 'block';
+        banner.textContent = 'Hôm nay là ' + APP_DATA.dateInfo.specialLabel + ' — hệ thống ưu tiên đề xuất Bài 14 (TOI_14).';
+      } else {
+        banner.style.display = 'none';
+      }
+
+      document.getElementById('cycleSummaryText').textContent =
+        'Chu kỳ ' + st.currentCycle + ' · ' + st.completedInCycle.length + '/' + st.cycleTotal + ' bài';
+      document.getElementById('cycleProgressLabel').textContent =
+        st.completedInCycle.length + '/' + st.cycleTotal + ' bài';
+      document.getElementById('cycleProgressFill').style.width =
+        Math.round((st.completedInCycle.length / st.cycleTotal) * 100) + '%';
+
+      // Render bài đang chọn
+      const cur = items.find(function(x) { return x.ma === selectedMa; }) || items[0];
+      if (!cur) return;
+      selectedMa = cur.ma;
+
+      document.getElementById('currentChantTitle').textContent = cur.tieuDe;
+      document.getElementById('currentChantNote').textContent = cur.ghiChu ? ('Ghi chú: ' + cur.ghiChu) : '';
+
+      const badge = document.getElementById('currentChantBadge');
+      const isCycleDone = st.completedInCycle.indexOf(cur.ma) !== -1;
+      if (cur.ma === 'SANG' && st.todayMorningDone) {
+        badge.textContent = 'Hôm nay đã tụng ✓';
+        badge.style.background = 'var(--success-soft)';
+        badge.style.color = 'var(--success)';
+      } else if (isCycleDone) {
+        badge.textContent = 'Đã tụng ✓';
+        badge.style.background = 'var(--success-soft)';
+        badge.style.color = 'var(--success)';
+      } else {
+        badge.textContent = cur.buoi || '';
+        badge.style.background = 'var(--surface-soft)';
+        badge.style.color = 'var(--text-muted)';
+      }
+
+      // Render danh sách tác giả
+      const authorGrid = document.getElementById('authorGrid');
+      authorGrid.innerHTML = '';
+      APP_DATA.authors.forEach(function(author) {
+        const hasLink = !!(cur.links && cur.links[author]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'author-card' +
+          (author === selectedAuthor ? ' active' : '') +
+          (!hasLink ? ' missing' : '');
+        btn.innerHTML = '<span>' + escapeHtml(author) + '</span>' +
+          '<span class="author-sub">' + (hasLink ? 'Có bản ghi' : 'Chưa có bản ghi') + '</span>';
+        btn.onclick = function() {
+          selectedAuthor = author;
+          localStorage.setItem('nttt_author', author);
+          renderChantTab();
+        };
+        authorGrid.appendChild(btn);
+      });
+
+      // Video YouTube
+      const url = (cur.links && cur.links[selectedAuthor]) || '';
+      const embedUrl = toYouTubeEmbedUrl(url);
+      const wrap = document.getElementById('videoWrap');
+      const openBtn = document.getElementById('btnOpenYouTube');
+
+      const fsBtn = document.getElementById('btnVideoFullscreen');
+      if (url && embedUrl) {
+        wrap.innerHTML = '<div class="video-fs-bar"><span>' + escapeHtml(cur.tieuDe) +
+          '</span><button type="button" class="btn" style="min-height:40px;padding:6px 12px;" onclick="toggleVideoFullscreen()">✕ Thu nhỏ</button></div>' +
+          '<iframe src="' + embedUrl + '" title="' + escapeHtml(cur.tieuDe) +
+          '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen="true"></iframe>';
+        openBtn.href = url;
+        openBtn.style.pointerEvents = 'auto';
+        openBtn.style.opacity = '1';
+        if (fsBtn) fsBtn.disabled = false;
+      } else {
+        const altAuthor = APP_DATA.authors.find(function(a) { return cur.links && cur.links[a]; });
+        let html = '<div class="video-empty"><div>Chưa có bản ghi của <strong>' + escapeHtml(selectedAuthor) + '</strong> cho bài này.</div>';
+        if (altAuthor) {
+          html += '<button type="button" class="btn btn-primary" onclick="switchToAuthor(\'' + escapeAttr(altAuthor) + '\')">Chuyển sang ' + escapeHtml(altAuthor) + '</button>';
+        }
+        html += '</div>';
+        wrap.innerHTML = html;
+        openBtn.href = '#';
+        openBtn.style.pointerEvents = 'none';
+        openBtn.style.opacity = '0.5';
+        if (fsBtn) fsBtn.disabled = true;
+      }
+
+      // Danh sách 15 bài buổi tối
+      const listEl = document.getElementById('chantList');
+      listEl.innerHTML = '';
+      items.forEach(function(item) {
+        if (item.ma === 'SANG') return;
+        const done = st.completedInCycle.indexOf(item.ma) !== -1;
+        const isRec = item.ma === st.recommendedEveningCode;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chant-item' +
+          (item.ma === selectedMa ? ' selected' : '') +
+          (done ? ' done' : '');
+
+        let pillText = 'Chưa tụng';
+        if (done) pillText = 'Đã tụng ✓';
+        else if (isRec) pillText = 'Đề xuất';
+        else if (item.ma === 'TOI_14') pillText = 'Rằm/M1';
+        else if (item.ma === 'TOI_15') pillText = 'Mất ngủ';
+
+        btn.innerHTML = '<span>' + escapeHtml(item.tieuDe) + '</span><span class="status-pill">' + pillText + '</span>';
+        btn.onclick = function() { selectChant(item.ma); };
+        listEl.appendChild(btn);
+      });
+    }
+
+    function switchToAuthor(author) {
+      selectedAuthor = author;
+      localStorage.setItem('nttt_author', author);
+      renderChantTab();
+    }
+
+    function selectChant(ma) {
+      selectedMa = ma;
+      renderChantTab();
+      const card = document.getElementById('currentChantTitle');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function selectRecommendedEvening() {
+      selectChant(APP_DATA.chantState.recommendedEveningCode);
+    }
+
+    function markCurrentChantDone() {
+      if (!selectedMa) return;
+      const btn = document.getElementById('btnMarkDone');
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+
+      apiPost({ action: 'logChanting', maBai: selectedMa, tacGia: selectedAuthor })
+        .then(function(res) {
+          APP_DATA.chantState = res.chantState;
+          try { localStorage.setItem('nttt_cache_data', JSON.stringify(APP_DATA)); } catch (e) {}
+          btn.disabled = false;
+          btn.textContent = '✓ Đã tụng xong (Ghi nhận)';
+          showToast(res.message);
+          renderChantTab();
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = '✓ Đã tụng xong (Ghi nhận)';
+          showToast('Lỗi: ' + (err.message || err));
+        });
+    }
+
+    function toYouTubeEmbedUrl(url) {
+      if (!url) return '';
+      let id = '';
+      const m1 = url.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+      const m2 = url.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+      const m3 = url.match(/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/);
+      if (m1) id = m1[1];
+      else if (m2) id = m2[1];
+      else if (m3) id = m3[1];
+      return id ? ('https://www.youtube.com/embed/' + id + '?rel=0&fs=1') : '';
+    }
+
+    function toggleVideoFullscreen() {
+      const wrap = document.getElementById('videoWrap');
+      if (!wrap || !wrap.querySelector('iframe')) return;
+      const isFs = wrap.classList.toggle('fullscreen');
+      document.body.classList.toggle('video-fs-active', isFs);
+      const fsBtn = document.getElementById('btnVideoFullscreen');
+      if (fsBtn) {
+        fsBtn.textContent = isFs ? '✕ Thu nhỏ' : '⛶ Toàn màn hình';
+      }
+    }
+
+    /* ==================== MÀN HÌNH 2: HÀNH THIỀN ==================== */
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      const pad = function(n) { return (n < 10 ? '0' : '') + n; };
+      return h > 0 ? (h + ':' + pad(m) + ':' + pad(rem)) : (pad(m) + ':' + pad(rem));
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timerDisplay').textContent = formatMMSS(timerRemainingSec);
+    }
+
+    function setTimerMinutes(min) {
+      if (timerRunning) {
+        stopTimerInterval();
+        timerRunning = false;
+      }
+      timerTotalSec = min * 60;
+      timerRemainingSec = timerTotalSec;
+      document.getElementById('customMinutes').value = min;
+      document.querySelectorAll('.preset-btn').forEach(function(b) {
+        b.classList.toggle('active', Number(b.getAttribute('data-min')) === min);
+      });
+      document.getElementById('timerStatus').textContent = 'Sẵn sàng bắt đầu (' + min + ' phút)';
+      document.getElementById('btnTimerToggle').textContent = '▶ Bắt đầu thiền';
+      document.getElementById('btnTimerFinish').style.display = 'none';
+      updateTimerDisplay();
+    }
+
+    function applyCustomMinutes() {
+      const val = parseInt(document.getElementById('customMinutes').value, 10);
+      if (!val || val < 1 || val > 360) {
+        showToast('Vui lòng nhập từ 1 đến 360 phút.');
+        return;
+      }
+      setTimerMinutes(val);
+    }
+
+    function toggleTimer() {
+      unlockAudio();
+      if (!timerRunning) {
+        if (timerRemainingSec <= 0) timerRemainingSec = timerTotalSec;
+        timerEndMs = Date.now() + timerRemainingSec * 1000;
+        if (!timerStartedAtMs) timerStartedAtMs = Date.now();
+        timerRunning = true;
+        requestWakeLock();
+        document.getElementById('btnTimerToggle').textContent = '⏸ Tạm dừng';
+        document.getElementById('btnTimerFinish').style.display = 'inline-flex';
+        document.getElementById('timerStatus').textContent = 'Đang hành thiền...';
+        timerInterval = setInterval(tickTimer, 250);
+      } else {
+        stopTimerInterval();
+        timerRunning = false;
+        releaseWakeLock();
+        timerRemainingSec = Math.max(0, Math.round((timerEndMs - Date.now()) / 1000));
+        updateTimerDisplay();
+        document.getElementById('btnTimerToggle').textContent = '▶ Tiếp tục';
+        document.getElementById('timerStatus').textContent = 'Đang tạm dừng';
+      }
+    }
+
+    function tickTimer() {
+      const rem = (timerEndMs - Date.now()) / 1000;
+      if (rem <= 0) {
+        timerRemainingSec = 0;
+        updateTimerDisplay();
+        stopTimerInterval();
+        timerRunning = false;
+        releaseWakeLock();
+        playBell();
+        document.getElementById('btnTimerToggle').textContent = '▶ Bắt đầu thiền';
+        document.getElementById('btnTimerFinish').style.display = 'none';
+        document.getElementById('timerStatus').textContent = 'Đã hoàn thành buổi thiền.';
+        openMeditationLogForm(Math.max(1, Math.round(timerTotalSec / 60)));
+        timerStartedAtMs = 0;
+      } else {
+        timerRemainingSec = Math.ceil(rem);
+        updateTimerDisplay();
+      }
+    }
+
+    function finishTimerEarly() {
+      const elapsedSec = timerTotalSec - timerRemainingSec;
+      stopTimerInterval();
+      timerRunning = false;
+      releaseWakeLock();
+      playBell();
+      document.getElementById('btnTimerToggle').textContent = '▶ Bắt đầu thiền';
+      document.getElementById('btnTimerFinish').style.display = 'none';
+      document.getElementById('timerStatus').textContent = 'Đã kết thúc sớm.';
+      openMeditationLogForm(Math.max(1, Math.round(elapsedSec / 60)));
+      timerStartedAtMs = 0;
+    }
+
+    function resetTimer() {
+      stopTimerInterval();
+      timerRunning = false;
+      releaseWakeLock();
+      timerRemainingSec = timerTotalSec;
+      timerStartedAtMs = 0;
+      updateTimerDisplay();
+      document.getElementById('btnTimerToggle').textContent = '▶ Bắt đầu thiền';
+      document.getElementById('btnTimerFinish').style.display = 'none';
+      document.getElementById('timerStatus').textContent = 'Sẵn sàng bắt đầu';
+    }
+
+    function stopTimerInterval() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function unlockAudio() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playBell() {
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      // Mô phỏng âm chuông bát/chuông đồng ngân vang ấm áp
+      const partials = [
+        { freq: 432, gain: 0.42, decay: 4.6 },
+        { freq: 864, gain: 0.16, decay: 3.1 },
+        { freq: 1296, gain: 0.08, decay: 2.2 },
+        { freq: 216, gain: 0.14, decay: 5.0 }
+      ];
+
+      partials.forEach(function(p) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(p.gain, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + p.decay + 0.1);
+      });
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (wakeLock) {
+          wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    function openMeditationLogForm(minutes) {
+      lastCompletedMinutes = minutes;
+      document.getElementById('completedMinutesLabel').textContent = minutes;
+      document.getElementById('meditationNoteInput').value = '';
+      document.getElementById('meditationLogForm').style.display = 'block';
+      document.getElementById('meditationLogForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function dismissMeditationForm() {
+      document.getElementById('meditationLogForm').style.display = 'none';
+    }
+
+    function saveMeditationLog() {
+      const btn = document.getElementById('btnSaveMeditation');
+      const note = document.getElementById('meditationNoteInput').value.trim();
+      btn.disabled = true;
+      btn.textContent = 'Đang lưu...';
+
+      apiPost({ action: 'logMeditation', soPhut: lastCompletedMinutes, ghiChu: note })
+        .then(function(res) {
+          APP_DATA.meditation = res.meditation;
+          try { localStorage.setItem('nttt_cache_data', JSON.stringify(APP_DATA)); } catch (e) {}
+          btn.disabled = false;
+          btn.textContent = '✓ Lưu nhật ký';
+          document.getElementById('meditationLogForm').style.display = 'none';
+          renderMeditationHistory();
+          showToast(res.message);
+        })
+        .catch(function(err) {
+          btn.disabled = false;
+          btn.textContent = '✓ Lưu nhật ký';
+          showToast('Lỗi: ' + (err.message || err));
+        });
+    }
+
+    function renderMeditationHistory() {
+      const med = APP_DATA.meditation;
+      document.getElementById('statSessions').textContent = med.totalSessions;
+      document.getElementById('statMinutes').textContent = med.totalMinutes;
+
+      const box = document.getElementById('meditationHistory');
+      box.innerHTML = '';
+      if (!med.recentLogs || med.recentLogs.length === 0) {
+        box.innerHTML = '<div class="muted">Chưa có buổi thiền nào được lưu.</div>';
+        return;
+      }
+
+      med.recentLogs.forEach(function(log) {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = '<div class="log-head"><span>' + escapeHtml(log.ngay || log.thoiGian) +
+          '</span><span>' + log.soPhut + ' phút</span></div>' +
+          (log.ghiChu ? '<div class="muted" style="margin-top:4px;">' + escapeHtml(log.ghiChu) + '</div>' : '');
+        box.appendChild(div);
+      });
+    }
+
+    /* ==================== MÀN HÌNH 3: ĐỌC KINH ==================== */
+    function renderSutraCatalog() {
+      const grid = document.getElementById('sutraCatalogGrid');
+      grid.innerHTML = '';
+      const list = APP_DATA.sutras || [];
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="muted">Chưa có bài kinh nào trong tab DanhMucKinh.</div>';
+        return;
+      }
+
+      list.forEach(function(s) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.marginBottom = '0';
+        card.innerHTML = '<h3 style="margin:0 0 6px; font-size:1.08rem; color:var(--primary-dark);">' + escapeHtml(s.tieuDe) + '</h3>' +
+          '<div class="muted" style="margin-bottom:12px;">' + escapeHtml(s.moTa || 'Văn bản kinh đọc') + '</div>' +
+          '<button type="button" class="btn btn-primary btn-block" onclick="openSutra(\'' + escapeAttr(s.driveFileId) + '\', \'' + escapeAttr(s.tieuDe) + '\')">📖 Đọc ngay</button>';
+        grid.appendChild(card);
+      });
+    }
+
+    function openSutra(fileId, title) {
+      document.getElementById('sutraCatalogView').style.display = 'none';
+      document.getElementById('sutraReaderView').style.display = 'block';
+      document.getElementById('readerTitle').textContent = title;
+      const frame = document.getElementById('sutraFrame');
+      frame.srcdoc = '<div style="font-family:sans-serif;padding:24px;color:#665B50;text-align:center;">Đang tải nội dung kinh...</div>';
+
+      function renderSutraContent(rawHtml) {
+        const injectStyle = '<style id="nttt-reader-style">html { font-size: ' + Math.round(16 * READER_ZOOMS[readerZoomIdx]) + 'px; } body { max-width: 1000px; margin: 0 auto !important; padding: 20px 24px !important; line-height: 1.65 !important; background: #FAF6EE !important; color: #2B241E !important; } html.nttt-hide-pali .nttt-pali-line { display: none !important; }</style>';
+        let out = rawHtml;
+        if (out.indexOf('</head>') !== -1) {
+          out = out.replace('</head>', injectStyle + '</head>');
+        } else {
+          out = injectStyle + out;
+        }
+        frame.onload = function() {
+          tagPaliLinesInReader();
+          applyPaliVisibility();
+        };
+        frame.srcdoc = out;
+      }
+
+      apiGet({ action: 'sutra', fileId: fileId })
+        .then(function(res) {
+          try { localStorage.setItem('nttt_sutra_' + fileId, res.html); } catch (e) {}
+          renderSutraContent(res.html);
+        })
+        .catch(function(err) {
+          try {
+            const cached = localStorage.getItem('nttt_sutra_' + fileId);
+            if (cached) {
+              renderSutraContent(cached);
+              showToast('Đang mở bản kinh đã lưu offline.');
+              return;
+            }
+          } catch (e) {}
+          frame.srcdoc = '<div style="font-family:sans-serif;padding:24px;color:#9B2C2C;">Không thể tải file kinh: ' + escapeHtml(err.message || err) + '</div>';
+        });
+    }
+
+    function closeSutraReader() {
+      const view = document.getElementById('sutraReaderView');
+      view.classList.remove('fullscreen');
+      document.body.classList.remove('reader-fs-active');
+      const fsBtn = document.getElementById('btnReaderFullscreen');
+      if (fsBtn) { fsBtn.textContent = '⛶'; fsBtn.title = 'Toàn màn hình'; }
+      view.style.display = 'none';
+      document.getElementById('sutraCatalogView').style.display = 'block';
+    }
+
+    function adjustReaderFont(delta) {
+      readerZoomIdx = Math.max(0, Math.min(READER_ZOOMS.length - 1, readerZoomIdx + delta));
+      localStorage.setItem('nttt_reader_zoom', String(readerZoomIdx));
+      const frame = document.getElementById('sutraFrame');
+      try {
+        const doc = frame.contentDocument || frame.contentWindow.document;
+        if (doc && doc.documentElement) {
+          doc.documentElement.style.fontSize = Math.round(16 * READER_ZOOMS[readerZoomIdx]) + 'px';
+        }
+      } catch (e) {}
+    }
+
+    function tagPaliLinesInReader() {
+      const frame = document.getElementById('sutraFrame');
+      try {
+        const doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+        if (!doc) return;
+        const paliRegex = /^\[p[āa][ḷl]i\]/i;
+        const blocks = doc.querySelectorAll('p, li, blockquote, div');
+        blocks.forEach(function(el) {
+          if (el.tagName === 'DIV' && el.querySelector('p, li, blockquote')) return;
+          const txt = (el.textContent || '').trim();
+          if (paliRegex.test(txt)) {
+            el.classList.add('nttt-pali-line');
+          }
+        });
+      } catch (e) {}
+    }
+
+    function applyPaliVisibility() {
+      const frame = document.getElementById('sutraFrame');
+      try {
+        const doc = frame.contentDocument || (frame.contentWindow && frame.contentWindow.document);
+        if (doc && doc.documentElement) {
+          doc.documentElement.classList.toggle('nttt-hide-pali', hidePali);
+        }
+      } catch (e) {}
+      const btn = document.getElementById('btnTogglePali');
+      if (btn) {
+        btn.textContent = hidePali ? 'Hiện Pāḷi' : 'Ẩn Pāḷi';
+        btn.classList.toggle('btn-primary', hidePali);
+      }
+    }
+
+    function togglePaliLines() {
+      hidePali = !hidePali;
+      localStorage.setItem('nttt_hide_pali', hidePali ? '1' : '0');
+      tagPaliLinesInReader();
+      applyPaliVisibility();
+      showToast(hidePali ? 'Đã ẩn các dòng [Pāḷi].' : 'Đã hiện lại các dòng [Pāḷi].');
+    }
+
+    function collapseAndScrollReaderTop() {
+      const frame = document.getElementById('sutraFrame');
+      try {
+        const win = frame.contentWindow;
+        const doc = frame.contentDocument || (win && win.document);
+        if (doc) {
+          const openDetails = doc.querySelectorAll('details[open]');
+          openDetails.forEach(function(d) { d.removeAttribute('open'); });
+          if (doc.documentElement) doc.documentElement.scrollTop = 0;
+          if (doc.body) doc.body.scrollTop = 0;
+          if (win && win.scrollTo) win.scrollTo({ top: 0, behavior: 'smooth' });
+          showToast('Đã thu gọn ' + openDetails.length + ' mục và về đầu trang.');
+        }
+      } catch (e) {
+        showToast('Không thể thao tác trong khung đọc.');
+      }
+    }
+
+    function toggleReaderFullscreen() {
+      const view = document.getElementById('sutraReaderView');
+      const isFs = view.classList.toggle('fullscreen');
+      document.body.classList.toggle('reader-fs-active', isFs);
+      const fsBtn = document.getElementById('btnReaderFullscreen');
+      if (fsBtn) {
+        fsBtn.textContent = isFs ? '✕' : '⛶';
+        fsBtn.title = isFs ? 'Thoát toàn màn hình' : 'Toàn màn hình';
+      }
+    }
+
+    /* ==================== HƯỚNG DẪN CÀI ĐẶT APP ==================== */
+    async function openInstallGuide() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+      document.getElementById('installModal').classList.add('open');
+    }
+
+    function closeInstallGuide() {
+      document.getElementById('installModal').classList.remove('open');
+    }
+
+    /* ==================== TIỆN ÍCH ==================== */
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function(ch) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+      });
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
