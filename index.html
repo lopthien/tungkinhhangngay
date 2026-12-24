@@ -1017,7 +1017,7 @@
         <div class="card">
           <h2 class="section-title">
             <span>Đồng hồ hành thiền</span>
-            <button type="button" id="btnTestBell" class="btn" style="min-height: 40px; padding: 6px 12px; font-size: 0.86rem;" onclick="playBellFromButton(event)">
+            <button type="button" class="btn" style="min-height: 40px; padding: 6px 12px; font-size: 0.86rem;" onclick="playBell()">
               🔔 Nghe thử chuông
             </button>
           </h2>
@@ -1647,7 +1647,7 @@
     function buildBellWavUrl() {
       if (bellBlobUrl) return bellBlobUrl;
       const sampleRate = 22050;
-      const durationSec = 3.2;
+      const durationSec = 4.2;
       const numSamples = Math.floor(sampleRate * durationSec);
       const buffer = new ArrayBuffer(44 + numSamples * 2);
       const view = new DataView(buffer);
@@ -1680,7 +1680,7 @@
       const twoPi = Math.PI * 2;
       for (let i = 0; i < numSamples; i++) {
         const t = i / sampleRate;
-        const attack = t < 0.004 ? (t / 0.004) : 1;
+        const attack = t < 0.015 ? (t / 0.015) : 1;
         let sample = 0;
         for (let p = 0; p < partials.length; p++) {
           const item = partials[p];
@@ -1703,34 +1703,9 @@
         bellAudio.preload = 'auto';
         bellAudio.setAttribute('playsinline', '');
         bellAudio.setAttribute('webkit-playsinline', '');
-        try { bellAudio.load(); } catch (e) {}
       }
       return bellAudio;
     }
-
-    let lastBellTriggerMs = 0;
-    function playBellFromButton(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      const nowMs = Date.now();
-      if (nowMs - lastBellTriggerMs < 250) return; // chống phát đúp giữa touch/click
-      lastBellTriggerMs = nowMs;
-      playBell();
-    }
-
-    // Dựng sẵn âm thanh chuông ngay khi mở trang để bấm trên iOS kêu tức thì
-    window.addEventListener('DOMContentLoaded', function() {
-      try { getBellAudio(); } catch (e) {}
-      const testBtn = document.getElementById('btnTestBell');
-      if (testBtn) {
-        testBtn.addEventListener('pointerdown', playBellFromButton, { passive: false });
-      }
-    });
-
-    // Tự mở khóa kênh âm thanh ngay lần chạm đầu tiên trên iOS
-    document.addEventListener('touchstart', function firstUnlock() {
-      unlockAudio();
-      document.removeEventListener('touchstart', firstUnlock);
-    }, { passive: true, once: true });
 
     function unlockAudio() {
       // 1. Mở khóa HTML5 <audio> trên iOS Safari trong thao tác chạm của người dùng
@@ -1915,27 +1890,7 @@
       frame.srcdoc = '<div style="font-family:sans-serif;padding:24px;color:#665B50;text-align:center;">Đang tải nội dung kinh...</div>';
 
       function renderSutraContent(rawHtml) {
-        const injectMeta = '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">';
-        const injectStyle = injectMeta + '<style id="nttt-reader-style">' +
-          'html { font-size: ' + Math.round(16 * READER_ZOOMS[readerZoomIdx]) + 'px; width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100% !important; overscroll-behavior-x: none; }' +
-          'body { width: 100% !important; max-width: 960px !important; margin: 0 auto !important; padding: 14px 16px 36px !important; line-height: 1.65 !important; background: #FAF6EE !important; color: #2B241E !important; overflow-x: hidden !important; white-space: normal !important; overflow-wrap: break-word !important; word-wrap: break-word !important; touch-action: pan-y; -webkit-overflow-scrolling: touch; }' +
-          '*, *::before, *::after { box-sizing: border-box !important; }' +
-          'p, li, blockquote, summary, h1, h2, h3, h4, div { max-width: 100% !important; overflow-wrap: break-word !important; word-wrap: break-word !important; }' +
-          'h1, h2, h3 { line-height: 1.35 !important; }' +
-          'img, video, iframe, figure { max-width: 100% !important; height: auto !important; margin-left: auto !important; margin-right: auto !important; }' +
-          'pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; max-width: 100% !important; }' +
-          'table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }' +
-          'th, td { white-space: normal !important; overflow-wrap: anywhere !important; word-break: break-word !important; }' +
-          '.collection-content-wrapper { overflow-x: hidden !important; max-width: 100% !important; }' +
-          '@media (max-width: 720px) {' +
-          '  .column-list { display: block !important; gap: 0 !important; }' +
-          '  .column { width: 100% !important; margin-bottom: 12px !important; }' +
-          '  .indented { padding-left: 0.9em !important; }' +
-          '  ul, ol { padding-left: 1.25em !important; }' +
-          '  body { padding: 12px 14px 32px !important; }' +
-          '}' +
-          'html.nttt-hide-pali .nttt-pali-line { display: none !important; }' +
-          '</style>';
+        const injectStyle = '<style id="nttt-reader-style">html { font-size: ' + Math.round(16 * READER_ZOOMS[readerZoomIdx]) + 'px; } body { max-width: 1000px; margin: 0 auto !important; padding: 20px 24px !important; line-height: 1.65 !important; background: #FAF6EE !important; color: #2B241E !important; -webkit-text-size-adjust: 100%; -webkit-overflow-scrolling: touch; } html.nttt-hide-pali .nttt-pali-line { display: none !important; }</style>';
         let out = rawHtml;
         if (out.indexOf('</head>') !== -1) {
           out = out.replace('</head>', injectStyle + '</head>');

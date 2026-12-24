@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nhat-tung-thien-tap-v8';
+const CACHE_NAME = 'nhat-tung-thien-tap-v5';
 const APP_SHELL = [
   './',
   './index.html',
