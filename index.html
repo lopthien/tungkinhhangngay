@@ -1017,7 +1017,7 @@
         <div class="card">
           <h2 class="section-title">
             <span>Đồng hồ hành thiền</span>
-            <button type="button" class="btn" style="min-height: 40px; padding: 6px 12px; font-size: 0.86rem;" onclick="playBell()">
+            <button type="button" id="btnTestBell" class="btn" style="min-height: 40px; padding: 6px 12px; font-size: 0.86rem;" onclick="playBellFromButton(event)">
               🔔 Nghe thử chuông
             </button>
           </h2>
@@ -1102,9 +1102,10 @@
             <strong id="readerTitle" style="font-size: 1rem;">Đang đọc</strong>
             <div class="reader-actions">
               <button class="btn" id="btnTogglePali" type="button" style="min-height: 44px; padding: 6px 10px; font-size: 0.86rem;" onclick="togglePaliLines()" title="Ẩn hoặc hiện các dòng [Pāḷi]">Ẩn Pāḷi</button>
-              <button class="btn" type="button" style="min-height: 44px; padding: 6px 10px; font-size: 0.86rem;" onclick="collapseAndScrollReaderTop()" title="Thu gọn tất cả mục và cuộn lên đầu">↑ Thu gọn</button>
-              <button class="btn-font" type="button" onclick="adjustReaderFont(-1)" title="Chữ kinh nhỏ hơn">A-</button>
-              <button class="btn-font" type="button" onclick="adjustReaderFont(1)" title="Chữ kinh lớn hơn">A+</button>
+              <button class="btn" id="btnCollapseReader" type="button" style="min-height: 44px; padding: 6px 10px; font-size: 0.86rem;" onclick="collapseAndScrollReaderTop()" title="Thu gọn tất cả mục và cuộn lên đầu">↑ Thu gọn</button>
+              <button class="btn-font" id="btnReaderFontDown" type="button" onclick="adjustReaderFont(-1)" title="Chữ kinh nhỏ hơn">A-</button>
+              <button class="btn-font" id="btnReaderFontUp" type="button" onclick="adjustReaderFont(1)" title="Chữ kinh lớn hơn">A+</button>
+              <a class="btn" id="btnOpenPdfExternal" href="#" target="_blank" rel="noopener noreferrer" style="display:none; min-height: 44px; padding: 6px 12px; font-size: 0.86rem;">↗ Mở PDF</a>
               <button class="btn-font" id="btnReaderFullscreen" type="button" onclick="toggleReaderFullscreen()" title="Toàn màn hình">⛶</button>
             </div>
           </div>
@@ -1351,7 +1352,19 @@
       }
 
       const morningBtn = document.getElementById('btnMorningSuggest');
+      const hasMorningRec = items.some(function(x) {
+        return x.ma === 'SANG' && x.links && APP_DATA.authors.some(function(a) { return !!(x.links[a] && String(x.links[a]).trim()); });
+      });
+      morningBtn.style.display = hasMorningRec ? '' : 'none';
       morningBtn.textContent = st.todayMorningDone ? '☀️ Buổi sáng (Đã tụng ✓)' : '☀️ Tụng buổi sáng (Hàng ngày)';
+
+      const insomniaBtn = document.querySelector('#suggestCard button[onclick*="TOI_15"]');
+      if (insomniaBtn) {
+        const hasInsomniaRec = items.some(function(x) {
+          return x.ma === 'TOI_15' && x.links && APP_DATA.authors.some(function(a) { return !!(x.links[a] && String(x.links[a]).trim()); });
+        });
+        insomniaBtn.style.display = hasInsomniaRec ? '' : 'none';
+      }
 
       const banner = document.getElementById('specialLunarBanner');
       if (st.isSpecialLunarDay) {
@@ -1368,10 +1381,34 @@
       document.getElementById('cycleProgressFill').style.width =
         Math.round((st.completedInCycle.length / st.cycleTotal) * 100) + '%';
 
-      // Render bài đang chọn
-      const cur = items.find(function(x) { return x.ma === selectedMa; }) || items[0];
-      if (!cur) return;
+      function hasAnyRecording(item) {
+        if (!item || !item.links) return false;
+        return APP_DATA.authors.some(function(a) { return !!(item.links[a] && String(item.links[a]).trim()); });
+      }
+
+      const availableItems = items.filter(hasAnyRecording);
+
+      // Render bài đang chọn (nếu bài đang chọn chưa có bản ghi thì tự chuyển sang bài đầu tiên có bản ghi)
+      let cur = availableItems.find(function(x) { return x.ma === selectedMa; });
+      if (!cur) {
+        cur = availableItems.find(function(x) { return x.ma === st.recommendedEveningCode; }) || availableItems[0];
+      }
+      if (!cur) {
+        document.getElementById('currentChantTitle').textContent = 'Chưa có bài tụng nào có bản ghi';
+        document.getElementById('authorGrid').innerHTML = '';
+        document.getElementById('videoWrap').innerHTML = '';
+        document.getElementById('chantList').innerHTML = '<div class="muted">Chưa có bài nào có đường link YouTube.</div>';
+        return;
+      }
       selectedMa = cur.ma;
+
+      // Tự chọn tác giả đầu tiên CÓ bản ghi nếu tác giả đang chọn không có link bài này
+      const availableAuthorsForCur = APP_DATA.authors.filter(function(a) {
+        return !!(cur.links && cur.links[a] && String(cur.links[a]).trim());
+      });
+      if (availableAuthorsForCur.indexOf(selectedAuthor) === -1) {
+        selectedAuthor = availableAuthorsForCur[0] || '';
+      }
 
       document.getElementById('currentChantTitle').textContent = cur.tieuDe;
       document.getElementById('currentChantNote').textContent = cur.ghiChu ? ('Ghi chú: ' + cur.ghiChu) : '';
@@ -1392,18 +1429,14 @@
         badge.style.color = 'var(--text-muted)';
       }
 
-      // Render danh sách tác giả
+      // Chỉ hiện các vị chư Tăng CÓ bản ghi cho bài đang chọn (ẩn hoàn toàn nếu chưa có)
       const authorGrid = document.getElementById('authorGrid');
       authorGrid.innerHTML = '';
-      APP_DATA.authors.forEach(function(author) {
-        const hasLink = !!(cur.links && cur.links[author]);
+      availableAuthorsForCur.forEach(function(author) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'author-card' +
-          (author === selectedAuthor ? ' active' : '') +
-          (!hasLink ? ' missing' : '');
-        btn.innerHTML = '<span>' + escapeHtml(author) + '</span>' +
-          '<span class="author-sub">' + (hasLink ? 'Có bản ghi' : 'Chưa có bản ghi') + '</span>';
+        btn.className = 'author-card' + (author === selectedAuthor ? ' active' : '');
+        btn.innerHTML = '<span>' + escapeHtml(author) + '</span>';
         btn.onclick = function() {
           selectedAuthor = author;
           localStorage.setItem('nttt_author', author);
@@ -1442,10 +1475,10 @@
         if (fsBtn) fsBtn.disabled = true;
       }
 
-      // Danh sách 15 bài buổi tối
+      // Danh sách bài buổi tối (chỉ hiện các bài đã có bản ghi)
       const listEl = document.getElementById('chantList');
       listEl.innerHTML = '';
-      items.forEach(function(item) {
+      availableItems.forEach(function(item) {
         if (item.ma === 'SANG') return;
         const done = st.completedInCycle.indexOf(item.ma) !== -1;
         const isRec = item.ma === st.recommendedEveningCode;
@@ -1647,7 +1680,7 @@
     function buildBellWavUrl() {
       if (bellBlobUrl) return bellBlobUrl;
       const sampleRate = 22050;
-      const durationSec = 4.2;
+      const durationSec = 3.2;
       const numSamples = Math.floor(sampleRate * durationSec);
       const buffer = new ArrayBuffer(44 + numSamples * 2);
       const view = new DataView(buffer);
@@ -1680,7 +1713,7 @@
       const twoPi = Math.PI * 2;
       for (let i = 0; i < numSamples; i++) {
         const t = i / sampleRate;
-        const attack = t < 0.015 ? (t / 0.015) : 1;
+        const attack = t < 0.004 ? (t / 0.004) : 1;
         let sample = 0;
         for (let p = 0; p < partials.length; p++) {
           const item = partials[p];
@@ -1703,9 +1736,34 @@
         bellAudio.preload = 'auto';
         bellAudio.setAttribute('playsinline', '');
         bellAudio.setAttribute('webkit-playsinline', '');
+        try { bellAudio.load(); } catch (e) {}
       }
       return bellAudio;
     }
+
+    let lastBellTriggerMs = 0;
+    function playBellFromButton(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const nowMs = Date.now();
+      if (nowMs - lastBellTriggerMs < 250) return; // chống phát đúp giữa touch/click
+      lastBellTriggerMs = nowMs;
+      playBell();
+    }
+
+    // Dựng sẵn âm thanh chuông ngay khi mở trang để bấm trên iOS kêu tức thì
+    window.addEventListener('DOMContentLoaded', function() {
+      try { getBellAudio(); } catch (e) {}
+      const testBtn = document.getElementById('btnTestBell');
+      if (testBtn) {
+        testBtn.addEventListener('pointerdown', playBellFromButton, { passive: false });
+      }
+    });
+
+    // Tự mở khóa kênh âm thanh ngay lần chạm đầu tiên trên iOS
+    document.addEventListener('touchstart', function firstUnlock() {
+      unlockAudio();
+      document.removeEventListener('touchstart', firstUnlock);
+    }, { passive: true, once: true });
 
     function unlockAudio() {
       // 1. Mở khóa HTML5 <audio> trên iOS Safari trong thao tác chạm của người dùng
@@ -1875,7 +1933,8 @@
         const card = document.createElement('div');
         card.className = 'card';
         card.style.marginBottom = '0';
-        card.innerHTML = '<h3 style="margin:0 0 6px; font-size:1.08rem; color:var(--primary-dark);">' + escapeHtml(s.tieuDe) + '</h3>' +
+        const typeBadge = s.loai === 'pdf' ? ' <span class="status-pill" style="margin-left:6px; background:var(--amber-soft); color:var(--amber);">PDF</span>' : '';
+        card.innerHTML = '<h3 style="margin:0 0 6px; font-size:1.08rem; color:var(--primary-dark);">' + escapeHtml(s.tieuDe) + typeBadge + '</h3>' +
           '<div class="muted" style="margin-bottom:12px;">' + escapeHtml(s.moTa || 'Văn bản kinh đọc') + '</div>' +
           '<button type="button" class="btn btn-primary btn-block" onclick="openSutra(\'' + escapeAttr(s.driveFileId) + '\', \'' + escapeAttr(s.tieuDe) + '\')">📖 Đọc ngay</button>';
         grid.appendChild(card);
@@ -1890,7 +1949,27 @@
       frame.srcdoc = '<div style="font-family:sans-serif;padding:24px;color:#665B50;text-align:center;">Đang tải nội dung kinh...</div>';
 
       function renderSutraContent(rawHtml) {
-        const injectStyle = '<style id="nttt-reader-style">html { font-size: ' + Math.round(16 * READER_ZOOMS[readerZoomIdx]) + 'px; } body { max-width: 1000px; margin: 0 auto !important; padding: 20px 24px !important; line-height: 1.65 !important; background: #FAF6EE !important; color: #2B241E !important; -webkit-text-size-adjust: 100%; -webkit-overflow-scrolling: touch; } html.nttt-hide-pali .nttt-pali-line { display: none !important; }</style>';
+        const injectMeta = '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">';
+        const injectStyle = injectMeta + '<style id="nttt-reader-style">' +
+          'html { font-size: ' + Math.round(16 * READER_ZOOMS[readerZoomIdx]) + 'px; width: 100% !important; max-width: 100% !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100% !important; overscroll-behavior-x: none; }' +
+          'body { width: 100% !important; max-width: 960px !important; margin: 0 auto !important; padding: 14px 16px 36px !important; line-height: 1.65 !important; background: #FAF6EE !important; color: #2B241E !important; overflow-x: hidden !important; white-space: normal !important; overflow-wrap: break-word !important; word-wrap: break-word !important; touch-action: pan-y; -webkit-overflow-scrolling: touch; }' +
+          '*, *::before, *::after { box-sizing: border-box !important; }' +
+          'p, li, blockquote, summary, h1, h2, h3, h4, div { max-width: 100% !important; overflow-wrap: break-word !important; word-wrap: break-word !important; }' +
+          'h1, h2, h3 { line-height: 1.35 !important; }' +
+          'img, video, iframe, figure { max-width: 100% !important; height: auto !important; margin-left: auto !important; margin-right: auto !important; }' +
+          'pre, code { white-space: pre-wrap !important; overflow-wrap: anywhere !important; max-width: 100% !important; }' +
+          'table { width: 100% !important; max-width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }' +
+          'th, td { white-space: normal !important; overflow-wrap: anywhere !important; word-break: break-word !important; }' +
+          '.collection-content-wrapper { overflow-x: hidden !important; max-width: 100% !important; }' +
+          '@media (max-width: 720px) {' +
+          '  .column-list { display: block !important; gap: 0 !important; }' +
+          '  .column { width: 100% !important; margin-bottom: 12px !important; }' +
+          '  .indented { padding-left: 0.9em !important; }' +
+          '  ul, ol { padding-left: 1.25em !important; }' +
+          '  body { padding: 12px 14px 32px !important; }' +
+          '}' +
+          'html.nttt-hide-pali .nttt-pali-line { display: none !important; }' +
+          '</style>';
         let out = rawHtml;
         if (out.indexOf('</head>') !== -1) {
           out = out.replace('</head>', injectStyle + '</head>');
@@ -1904,8 +1983,31 @@
         frame.srcdoc = out;
       }
 
+      function setReaderMode(isPdf, externalUrl) {
+        const htmlBtns = ['btnTogglePali', 'btnCollapseReader', 'btnReaderFontDown', 'btnReaderFontUp'];
+        htmlBtns.forEach(function(id) {
+          const el = document.getElementById(id);
+          if (el) el.style.display = isPdf ? 'none' : '';
+        });
+        const pdfLink = document.getElementById('btnOpenPdfExternal');
+        if (pdfLink) {
+          pdfLink.style.display = isPdf ? 'inline-flex' : 'none';
+          pdfLink.href = externalUrl || '#';
+        }
+      }
+
+      setReaderMode(false, '');
+
       apiGet({ action: 'sutra', fileId: fileId })
         .then(function(res) {
+          if (res.type === 'pdf') {
+            setReaderMode(true, res.viewUrl || res.previewUrl);
+            frame.removeAttribute('srcdoc');
+            frame.onload = null;
+            frame.src = res.previewUrl;
+            return;
+          }
+          setReaderMode(false, '');
           try { localStorage.setItem('nttt_sutra_' + fileId, res.html); } catch (e) {}
           renderSutraContent(res.html);
         })
@@ -1913,6 +2015,7 @@
           try {
             const cached = localStorage.getItem('nttt_sutra_' + fileId);
             if (cached) {
+              setReaderMode(false, '');
               renderSutraContent(cached);
               showToast('Đang mở bản kinh đã lưu offline.');
               return;
@@ -1928,6 +2031,8 @@
       document.body.classList.remove('reader-fs-active');
       const fsBtn = document.getElementById('btnReaderFullscreen');
       if (fsBtn) { fsBtn.textContent = '⛶'; fsBtn.title = 'Toàn màn hình'; }
+      const frame = document.getElementById('sutraFrame');
+      if (frame) { frame.removeAttribute('src'); frame.removeAttribute('srcdoc'); }
       view.style.display = 'none';
       document.getElementById('sutraCatalogView').style.display = 'block';
     }
